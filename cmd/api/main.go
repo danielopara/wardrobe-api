@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/danielopara/wardrobe-api/internal/db"
+	"github.com/danielopara/wardrobe-api/internal/handlers"
 	"github.com/gin-gonic/gin"
 )
 
@@ -20,6 +21,13 @@ func main() {
 		log.Fatalf("db: %v", err)
 	}
 
+	secret := os.Getenv("JWT_SECRET")
+	if len(secret) < 32 {
+		log.Fatal("JWT_SECRET must be at least 32 characters")
+	}
+
+	h := &handlers.Handler{DB: gdb, JWTSecret: []byte(secret)}
+
 	r := gin.Default()
 
 	r.GET("/health", func(c *gin.Context) {
@@ -30,6 +38,12 @@ func main() {
 		}
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
+
+	r.POST("/auth/register", h.Register)
+	r.POST("/auth/login", h.Login)
+
+	authed := r.Group("/", h.RequireAuth())
+	authed.GET("/me", h.Me)
 
 	log.Println("listening on :8080")
 	if err := r.Run(":8080"); err != nil {

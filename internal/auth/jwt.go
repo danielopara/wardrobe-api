@@ -2,6 +2,7 @@ package auth
 
 import (
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -28,7 +29,7 @@ func ParseToken(tokenString string, secret []byte) (uuid.UUID, error) {
 		}, jwt.WithValidMethods([]string{"HS256"}))
 
 	if err != nil {
-		return uuid.Nil, ErrInvalidToken
+		return uuid.Nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
 	}
 
 	id, err := uuid.Parse(claims.Subject)
