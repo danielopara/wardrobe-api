@@ -45,6 +45,12 @@ func main() {
 	authed := r.Group("/", h.RequireAuth())
 	authed.GET("/me", h.Me)
 
+	authed.GET("/items", h.ListItems)
+	authed.POST("/items", h.CreateItem)
+	authed.GET("/items/:id", h.GetItem)
+	authed.PUT("/items/:id", h.UpdateItem)
+	authed.DELETE("/items/:id", h.DeleteItem)
+
 	log.Println("listening on :8080")
 	if err := r.Run(":8080"); err != nil {
 		log.Fatal(err)
